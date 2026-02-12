@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChronoPay Pro System - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Add these styles for the profile section */
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-left: auto;
+            position: relative;
+        }
+        
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+        }
+        
+        .profile-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #540863;
+            white-space: nowrap;
+        }
+        
+        .profile-role {
+            font-size: 12px;
+            color: #92487A;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+        
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #540863 0%, #92487A 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            border: 3px solid white;
+            box-shadow: 0 4px 15px rgba(84, 8, 99, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .profile-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(84, 8, 99, 0.3);
+        }
+        
+        .profile-status {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 12px;
+            height: 12px;
+            background: #00b894;
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+        
+        @media (max-width: 768px) {
+            .profile-section {
+                position: absolute;
+                right: 70px;
+            }
+            
+            .profile-info {
+                display: none;
+            }
+            
+            .profile-avatar {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-calculator"></i>
+                <h2>ChronoPay Pro </h2>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="#" class="nav-link active" onclick="showSection('dashboard')">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('calculator')">
+                    <i class="fas fa-calculator"></i> Calculator
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('employees')">
+                    <i class="fas fa-users"></i> Employees
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('reports')">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </a>
+            </div>
+            
+            <!-- Profile Section - Right Corner -->
+            <div class="profile-section">
+                <div class="profile-info">
+                    <div class="profile-name" id="userNameDisplay">Admin User</div>
+                    <div class="profile-role" id="userRoleDisplay">Administrator</div>
+                </div>
+                
+                <div class="user-dropdown">
+                    <div class="profile-avatar" id="userTrigger">
+                        <i class="fas fa-user-circle"></i>
+                        <div class="profile-status"></div>
+                    </div>
+                    
+                    <div class="dropdown-menu" id="userDropdownMenu">
+                        <div class="dropdown-header">
+                            <div class="header-avatar">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <div class="header-info">
+                                <strong class="user-name" id="dropdownUserName">Admin User</strong>
+                                <small class="user-email" id="dropdownUserEmail">admin@gvk.com</small>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <a href="#" class="dropdown-item" onclick="showProfile()">
+                            <i class="fas fa-user"></i> Profile
+                        </a>
+                        <a href="#" class="dropdown-item" onclick="showLeaderboard()">
+                            <i class="fas fa-trophy"></i> Leaderboard
+                        </a>
+                        <a href="#" class="dropdown-item" onclick="showSettings()">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <a href="#" class="dropdown-item" onclick="showPlans()">
+                            <i class="fas fa-crown"></i> Plans
+                        </a>
+                        <a href="#" class="dropdown-item" onclick="showBookmarks()">
+                            <i class="fas fa-bookmark"></i> Bookmarks
+                        </a>
+                        <a href="#" class="dropdown-item" onclick="showNetwork()">
+                            <i class="fas fa-users"></i> Network
+                        </a>
+                        <a href="#" class="dropdown-item" onclick="showSubmissions()">
+                            <i class="fas fa-file-upload"></i> Submissions
+                        </a>
+                        
+                        <!-- Only show Administration for admins -->
+                        <div id="adminSection" style="display: none;">
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item" onclick="showAdministration()">
+                                <i class="fas fa-lock"></i> Administration
+                            </a>
+                        </div>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <a href="#" class="dropdown-item logout" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+                
+                <i class="fas fa-chevron-down" id="dropdownArrow" style="color: #E49BA6; cursor: pointer;"></i>
+            </div>
+            
+            <button class="nav-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="dashboard-header">
+                <h1>Dashboard Overview</h1>
+                <div class="date-selector">
+                    <i class="fas fa-calendar-alt"></i>
+                    <select id="monthSelect">
+                        <option>January 2024</option>
+                        <option>February 2024</option>
+                        <option>March 2024</option>
+                        <option>April 2024</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsContainer">
+                <!-- Stats will be loaded by JavaScript -->
+                <div class="stat-card">
+                    <div class="stat-icon employees">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Employees</h3>
+                        <div class="stat-number">156</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 12% from last month
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon active">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Active Employees</h3>
+                        <div class="stat-number">142</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 5% from last month
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon payroll">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Monthly Payroll</h3>
+                        <div class="stat-number">$1.2M</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 8% from last month
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon attendance">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Avg Attendance</h3>
+                        <div class="stat-number">95%</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 3% from last month
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="action-grid">
+                    <button class="action-card" onclick="showSection('calculator')">
+                        <i class="fas fa-calculator"></i>
+                        <span>Process Payroll</span>
+                    </button>
+                    <button class="action-card" onclick="showSection('employees')">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Employee</span>
+                    </button>
+                    <button class="action-card" onclick="showSection('reports')">
+                        <i class="fas fa-file-export"></i>
+                        <span>Export Reports</span>
+                    </button>
+                    <button class="action-card" onclick="showSettings()">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="recent-activity">
+                <h2>Recent Activity</h2>
+                <div class="activity-list" id="activityList">
+                    <!-- Activities will be loaded by JavaScript -->
+                    <div class="activity-item">
+                        <div class="activity-badge payroll">
+                            Payroll
+                        </div>
+                        <p>Monthly payroll processed for March 2024</p>
+                        <div class="activity-time">2 hours ago</div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-badge employee">
+                            Employee
+                        </div>
+                        <p>New employee "John Smith" added to Production department</p>
+                        <div class="activity-time">1 day ago</div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-badge system">
+                            System
+                        </div>
+                        <p>System updated to version 2.0.1</p>
+                        <div class="activity-time">2 days ago</div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-badge payroll">
+                            Payroll
+                        </div>
+                        <p>Payroll report exported for Finance department</p>
+                        <div class="activity-time">3 days ago</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calculator Section -->
+        <section id="calculator" class="section">
+            <div class="section-header">
+                <h1>Payroll Calculator</h1>
+                <p>Upload attendance and rate files to calculate payroll</p>
+            </div>
+
+            <div class="calculator-container">
+                <div class="upload-card">
+                    <div class="upload-header">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h3>Upload Files</h3>
+                    </div>
+                    
+                    <form id="uploadForm">
+                        <div class="form-group">
+                            <label for="attendanceFile">
+                                <i class="fas fa-clock"></i> Attendance File
+                            </label>
+                            <input type="file" id="attendanceFile" accept=".xlsx,.xls,.csv" required>
+                            <small>Upload Excel/CSV file with employee attendance</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ratesFile">
+                                <i class="fas fa-money-bill-wave"></i> Hourly Rates File
+                            </label>
+                            <input type="file" id="ratesFile" accept=".xlsx,.xls,.csv" required>
+                            <small>Upload Excel/CSV file with hourly rates</small>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="year">Year</label>
+                                <input type="number" id="year" value="2024" min="2020" max="2030" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="month">Month</label>
+                                <select id="month" required>
+                                    <option value="1">January</option>
+                                    <option value="2">February</option>
+                                    <option value="3">March</option>
+                                    <option value="4">April</option>
+                                    <option value="5">May</option>
+                                    <option value="6">June</option>
+                                    <option value="7">July</option>
+                                    <option value="8">August</option>
+                                    <option value="9">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11">November</option>
+                                    <option value="12">December</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary" id="processBtn">
+                            <i class="fas fa-calculator"></i> Process Payroll
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="results-card" id="resultsCard" style="display: none;">
+                    <div class="results-header">
+                        <h3>Payroll Results</h3>
+                        <button class="btn-secondary" id="downloadBtn">
+                            <i class="fas fa-download"></i> Download Excel
+                        </button>
+                    </div>
+                    
+                    <div class="summary-cards">
+                        <!-- Summary will be added by JavaScript -->
+                    </div>
+                    
+                    <div class="results-table">
+                        <table id="resultsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Rate</th>
+                                    <th>Days</th>
+                                    <th>Regular Hrs</th>
+                                    <th>OT Hrs</th>
+                                    <th>Regular Pay</th>
+                                    <th>OT Pay</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsBody">
+                                <!-- Results will be added by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Employees Section -->
+        <section id="employees" class="section">
+            <div class="section-header">
+                <h1>Employee Management</h1>
+                <div class="header-actions">
+                    <button class="btn-primary" onclick="addEmployee()">
+                        <i class="fas fa-plus"></i> Add Employee
+                    </button>
+                    <button class="btn-secondary" onclick="importCSV()">
+                        <i class="fas fa-upload"></i> Import CSV
+                    </button>
+                </div>
+            </div>
+            
+            <div class="search-bar">
+                <div class="search-input">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search employees...">
+                </div>
+                <div class="filters">
+                    <select id="departmentFilter">
+                        <option value="">All Departments</option>
+                        <option value="Production">Production</option>
+                        <option value="Administration">Administration</option>
+                        <option value="Management">Management</option>
+                        <option value="Support">Support</option>
+                        <option value="HR">HR</option>
+                        <option value="Finance">Finance</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="employees-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Position</th>
+                            <th>Hourly Rate</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeesTable">
+                        <!-- Employees will be loaded by JavaScript -->
+                        <tr>
+                            <td>EMP001</td>
+                            <td>John Smith</td>
+                            <td>Production</td>
+                            <td>Supervisor</td>
+                            <td>$25.50</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="action-buttons">
+                                <button class="action-btn"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="action-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>EMP002</td>
+                            <td>Sarah Johnson</td>
+                            <td>HR</td>
+                            <td>Manager</td>
+                            <td>$32.00</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="action-buttons">
+                                <button class="action-btn"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="action-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>EMP003</td>
+                            <td>Michael Brown</td>
+                            <td>Finance</td>
+                            <td>Accountant</td>
+                            <td>$28.75</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="action-buttons">
+                                <button class="action-btn"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="action-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="section">
+            <div class="section-header">
+                <h1>Reports & Analytics</h1>
+                <div class="header-actions">
+                    <button class="btn-primary" onclick="generateReport()">
+                        <i class="fas fa-file-pdf"></i> Generate PDF
+                    </button>
+                    <button class="btn-secondary" onclick="exportExcel()">
+                        <i class="fas fa-file-excel"></i> Export Excel
+                    </button>
+                </div>
+            </div>
+            
+            <div class="reports-grid">
+                <div class="report-card">
+                    <div class="report-header">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Payroll Trends</h3>
+                    </div>
+                    <div class="chart-placeholder">
+                        <canvas id="payrollChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="report-card">
+                    <div class="report-header">
+                        <i class="fas fa-users"></i>
+                        <h3>Department Distribution</h3>
+                    </div>
+                    <div class="chart-placeholder">
+                        <canvas id="departmentChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="report-card">
+                    <div class="report-header">
+                        <i class="fas fa-clock"></i>
+                        <h3>Attendance Overview</h3>
+                    </div>
+                    <div class="chart-placeholder">
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="report-card">
+                    <div class="report-header">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <h3>Salary Statistics</h3>
+                    </div>
+                    <div class="statistics">
+                        <div class="stat-item">
+                            <span>Average Salary</span>
+                            <strong>$4,250</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Highest Salary</span>
+                            <strong>$8,500</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Lowest Salary</span>
+                            <strong>$2,800</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Total Monthly</span>
+                            <strong>$1,250,000</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <i class="fas fa-calculator"></i>
+                <span>ChronoPay Pro System</span>
+            </div>
+            <div class="footer-info">
+                <p>&copy; <span class="current-year">2025</span> ChronoPay Pro System. All rights reserved.</p>
+                <p>v2.0.0 | Employee Payroll Management System</p>
+            </div>
+            <div class="footer-links">
+                <a href="#"><i class="fas fa-question-circle"></i> Help</a>
+                <a href="#"><i class="fas fa-shield-alt"></i> Privacy</a>
+                <a href="#"><i class="fas fa-file-contract"></i> Terms</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Files -->
+    <script src="js/utils.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/calculator.js"></script>
+    <script src="js/main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Simple logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear all storage
+                localStorage.clear();
+                sessionStorage.clear();
+                
+                // Clear cookies (optional)
+                document.cookie.split(";").forEach(function(c) {
+                    document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+                });
+                
+                // Redirect to login
+                window.location.href = 'login.html';
+            }
+            return false;
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current year in footer
+            document.querySelector('.current-year').textContent = new Date().getFullYear();
+            
+            // Logout button handler
+            const logoutBtn = document.querySelector('.logout');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+            
+            // Load user data from sessionStorage if available
+            const currentUser = sessionStorage.getItem('currentUser');
+            if (currentUser) {
+                try {
+                    const userData = JSON.parse(currentUser);
+                    // Update profile section
+                    document.getElementById('userNameDisplay').textContent = userData.name || 'User';
+                    document.getElementById('userRoleDisplay').textContent = userData.role || 'Employee';
+                    document.getElementById('dropdownUserName').textContent = userData.name || 'User';
+                    document.getElementById('dropdownUserEmail').textContent = userData.email || 'user@example.com';
+                    
+                    // Set avatar initials
+                    const profileAvatar = document.querySelector('.profile-avatar');
+                    if (profileAvatar && userData.name) {
+                        const initials = userData.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                        profileAvatar.innerHTML = initials;
+                        profileAvatar.style.fontSize = '16px';
+                        profileAvatar.style.fontWeight = 'bold';
+                    }
+                    
+                    // Show admin section if user is admin
+                    if (userData.role === 'admin' || userData.role === 'Administrator') {
+                        document.getElementById('adminSection').style.display = 'block';
+                    }
+                } catch (e) {
+                    console.error('Error parsing user data:', e);
+                }
+            }
+            
+            // Dropdown functionality
+            const profileAvatar = document.getElementById('userTrigger');
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+            const dropdownArrow = document.getElementById('dropdownArrow');
+            
+            if (profileAvatar && dropdownMenu) {
+                // Show dropdown on avatar click
+                profileAvatar.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    dropdownMenu.style.opacity = '1';
+                    dropdownMenu.style.visibility = 'visible';
+                    dropdownMenu.style.transform = 'translateY(5px)';
+                    dropdownArrow.style.transform = 'rotate(180deg)';
+                });
+                
+                // Hide dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!profileAvatar.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                        dropdownMenu.style.opacity = '0';
+                        dropdownMenu.style.visibility = 'hidden';
+                        dropdownMenu.style.transform = 'translateY(-10px)';
+                        dropdownArrow.style.transform = 'rotate(0deg)';
+                    }
+                });
+                
+                // Arrow click to toggle dropdown
+                dropdownArrow.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (dropdownMenu.style.visibility === 'visible') {
+                        dropdownMenu.style.opacity = '0';
+                        dropdownMenu.style.visibility = 'hidden';
+                        dropdownMenu.style.transform = 'translateY(-10px)';
+                        dropdownArrow.style.transform = 'rotate(0deg)';
+                    } else {
+                        dropdownMenu.style.opacity = '1';
+                        dropdownMenu.style.visibility = 'visible';
+                        dropdownMenu.style.transform = 'translateY(5px)';
+                        dropdownArrow.style.transform = 'rotate(180deg)';
+                    }
+                });
+            }
+            
+            // Mobile menu toggle
+            const navToggle = document.querySelector('.nav-toggle');
+            const navMenu = document.querySelector('.nav-menu');
+            
+            if (navToggle && navMenu) {
+                navToggle.addEventListener('click', function() {
+                    navMenu.classList.toggle('show');
+                    navToggle.classList.toggle('active');
+                });
+            }
+            
+            // Close mobile menu when clicking a link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function() {
+                    if (navMenu.classList.contains('show')) {
+                        navMenu.classList.remove('show');
+                        navToggle.classList.remove('active');
+                    }
+                });
+            });
+            
+            // Basic authentication check (optional - remove if not needed)
+            const checkAuth = sessionStorage.getItem('currentUser') || localStorage.getItem('rememberUsername');
+            if (!checkAuth) {
+                // Optional: Check with backend
+                fetch('/api/current-user')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (!data.authenticated) {
+                            // Redirect to login page
+                            window.location.href = 'login.html';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Auth check failed:', error);
+                    });
+            }
+        });
+        
+        // Section switching function
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Show selected section
+            const selectedSection = document.getElementById(sectionId);
+            if (selectedSection) {
+                selectedSection.classList.add('active');
+            }
+            
+            // Add active class to clicked nav link
+            if (event && event.target) {
+                const clickedLink = event.target.closest('.nav-link');
+                if (clickedLink) {
+                    clickedLink.classList.add('active');
+                }
+            }
+        }
+        
+        // Make functions globally available
+        window.showSection = showSection;
+        window.logout = logout;
+        window.showProfile = function() { 
+            alert('Profile feature coming soon!');
+            // Close dropdown
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+            if (dropdownMenu) {
+                dropdownMenu.style.opacity = '0';
+                dropdownMenu.style.visibility = 'hidden';
+                dropdownMenu.style.transform = 'translateY(-10px)';
+                document.getElementById('dropdownArrow').style.transform = 'rotate(0deg)';
+            }
+        };
+        window.showLeaderboard = function() { 
+            alert('Leaderboard feature coming soon!');
+            // Close dropdown
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+            if (dropdownMenu) {
+                dropdownMenu.style.opacity = '0';
+                dropdownMenu.style.visibility = 'hidden';
+                dropdownMenu.style.transform = 'translateY(-10px)';
+                document.getElementById('dropdownArrow').style.transform = 'rotate(0deg)';
+            }
+        };
+        window.showSettings = function() { 
+            alert('Settings feature coming soon!');
+            // Close dropdown
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+            if (dropdownMenu) {
+                dropdownMenu.style.opacity = '0';
+                dropdownMenu.style.visibility = 'hidden';
+                dropdownMenu.style.transform = 'translateY(-10px)';
+                document.getElementById('dropdownArrow').style.transform = 'rotate(0deg)';
+            }
+        };
+        window.showPlans = function() { 
+            alert('Plans feature coming soon!');
+            // Close dropdown
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+            if (dropdownMenu) {
+                dropdownMenu.style.opacity = '0';
+                dropdownMenu.style.visibility = 'hidden';
+                dropdownMenu.style.transform = 'translateY(-10px)';
+                document.getElementById('dropdownArrow').style.transform = 'rotate(0deg)';
+            }
+        };
+        window.showBookmarks = function() { 
+            alert('Bookmarks feature coming soon!');
+            // Close dropdown
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+            if (dropdownMenu) {
+                dropdownMenu.style.opacity = '0';
+                dropdownMenu.style.visibility = 'hidden';
+                dropdownMenu.style.transform = 'translateY(-10px)';
+                document.getElementById('dropdownArrow').style.transform = 'rotate(0deg)';
+            }
+        };
+        window.showNetwork = function() { 
+            alert('Network feature coming soon!');
+            // Close dropdown
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+            if (dropdownMenu) {
+                dropdownMenu.style.opacity = '0';
+                dropdownMenu.style.visibility = 'hidden';
+                dropdownMenu.style.transform = 'translateY(-10px)';
+                document.getElementById('dropdownArrow').style.transform = 'rotate(0deg)';
+            }
+        };
+        window.showSubmissions = function() { 
+            alert('Submissions feature coming soon!');
+            // Close dropdown
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+            if (dropdownMenu) {
+                dropdownMenu.style.opacity = '0';
+                dropdownMenu.style.visibility = 'hidden';
+                dropdownMenu.style.transform = 'translateY(-10px)';
+                document.getElementById('dropdownArrow').style.transform = 'rotate(0deg)';
+            }
+        };
+        window.showAdministration = function() { 
+            alert('Administration feature coming soon!');
+            // Close dropdown
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+            if (dropdownMenu) {
+                dropdownMenu.style.opacity = '0';
+                dropdownMenu.style.visibility = 'hidden';
+                dropdownMenu.style.transform = 'translateY(-10px)';
+                document.getElementById('dropdownArrow').style.transform = 'rotate(0deg)';
+            }
+        };
+        window.addEmployee = function() { alert('Add Employee feature coming soon!'); };
+        window.importCSV = function() { alert('Import CSV feature coming soon!'); };
+        window.generateReport = function() { alert('Generate PDF feature coming soon!'); };
+        window.exportExcel = function() { alert('Export Excel feature coming soon!'); };
+    </script>
+</body>
+</html>
